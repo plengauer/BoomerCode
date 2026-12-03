@@ -6,7 +6,18 @@ on:
       file:
         required: true
         type: string
-
+      traceparent:
+        description: Trace context traceparent
+        required: false
+        type: string
+      tracestate:
+        description: Trace context tracestate
+        required: false
+        type: string
+      baggage:
+        description: Trace context baggage
+        required: false
+        type: string
 jobs:
 
   experiment:
@@ -18,6 +29,7 @@ jobs:
           OTEL_EXPORTER_OTLP_HEADERS: ${{ secrets.OTEL_EXPORTER_OTLP_HEADERS }}
         with:
           secrets_to_redact: ${{ github.token }}
+          only_job: true
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # main
       - if: false
         env:
