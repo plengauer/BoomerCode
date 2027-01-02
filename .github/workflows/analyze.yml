@@ -10,6 +10,9 @@ on:
       - "release/v*"
   schedule:
     - cron: '0 0 * * *'
+env:
+  OTEL_EXPORTER_OTLP_ENDPOINT: ${{ secrets.OTEL_EXPORTER_OTLP_ENDPOINT }}
+  OTEL_EXPORTER_OTLP_HEADERS: ${{ secrets.OTEL_EXPORTER_OTLP_HEADERS }}
 jobs:
   quality:
     runs-on: ubuntu-latest
@@ -22,12 +25,7 @@ jobs:
       security-events: write
     steps:
       - uses: plengauer/opentelemetry-github/actions/instrument/job@96b493b46b70e7d4fad3a94d39cf8ef61f1b2e04 # v5.71.0
-        env:
-          OTEL_EXPORTER_OTLP_ENDPOINT: ${{ secrets.OTEL_EXPORTER_OTLP_ENDPOINT }}
-          OTEL_EXPORTER_OTLP_HEADERS: ${{ secrets.OTEL_EXPORTER_OTLP_HEADERS }}
         with:
-          secrets_to_redact: |-
-            ${{ github.token }}
           is_finally_job: true
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
