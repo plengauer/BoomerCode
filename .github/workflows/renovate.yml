@@ -6,6 +6,7 @@ on:
     types: [cron.daily]
   workflow_dispatch:
     inputs:
+      # checkov:skip=CKV_GHA_7:Trace context inputs are added automatically by the OpenTelemetry deploy and do not affect the build output
       traceparent:
         description: Trace context traceparent
         required: false
@@ -20,6 +21,9 @@ on:
         type: string
 concurrency:
   group: renovate
+env:
+  OTEL_EXPORTER_OTLP_ENDPOINT: ${{ secrets.OTEL_EXPORTER_OTLP_ENDPOINT }}
+  OTEL_EXPORTER_OTLP_HEADERS: ${{ secrets.OTEL_EXPORTER_OTLP_HEADERS }}
 jobs:
   renovate:
     runs-on: ubuntu-latest
@@ -32,12 +36,7 @@ jobs:
       id-token: write
     steps:
       - uses: plengauer/opentelemetry-github/actions/instrument/job@96b493b46b70e7d4fad3a94d39cf8ef61f1b2e04 # v5.71.0
-        env:
-          OTEL_EXPORTER_OTLP_ENDPOINT: ${{ secrets.OTEL_EXPORTER_OTLP_ENDPOINT }}
-          OTEL_EXPORTER_OTLP_HEADERS: ${{ secrets.OTEL_EXPORTER_OTLP_HEADERS }}
         with:
-          secrets_to_redact: |-
-            ${{ github.token }}
           is_finally_job: true
       - id: broker
         uses: plengauer/github-token-broker@722a7f6a301356e67dabf296912ce4b72f9394e2 # v0.3.1
